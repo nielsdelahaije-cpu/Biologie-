@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Docentoverzicht genetica</title>
+<meta name="claude:search" content="Docentoverzicht bij de leerdoelenchecker genetica. De docent opent met een docentcode per klas welke leerlingen welke leerdoelen beheersen, wie ze wil uitleggen en hoe ze scoren in de spellen, en ziet per leerdoel wie wie kan helpen. Tabel met gekleurde vakjes per leerling en leerdoel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: een klasoverzicht voor de docent, rustig en exact
+   IDEA hetzelfde karyogram-lab als de leerlingenpagina, nu als cijferlijst van de klas
+   PICTURE de matrix leerlingen x leerdoelen met gekleurde vakjes, daarboven per leerdoel wie helpt en wie hulp nodig heeft
+   COLOUR wit, violette kopband, petrol beheerst, rood nog niet, geel uitleggen
+   TYPE Sora + Source Sans 3
+   LAYOUT kopband met code en klaskeuze, daaronder per-leerdoeltabel en de matrix, elk in een eigen scrollvak */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13101c);--ink:light-dark(#1d1433,#ece8f5);--soft:light-dark(#5e5475,#b3aac8);--band:light-dark(#3f2270,#25173f);--bandink:#f4effc;--lila:light-dark(#f1ecf8,#1d1730);--line:light-dark(#ddd4ea,#352a4d);--ja:light-dark(#0b7f71,#3cc4b0);--nee:light-dark(#c73a52,#ff7389);--uit:#ffc93c;--leeg:light-dark(#e6e0ef,#2c2440)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.5vw,44px)}
+h2{font-size:24px;margin:36px 0 6px}
+.band{padding-block:clamp(22px,3.5vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1400px;margin-inline:auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p{margin:6px 0 0;opacity:.88}
+.top a{color:var(--bandink)}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}
+label{display:block;font-size:14px;opacity:.88}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:var(--bandink)}
+select option{color:#1d1433}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--bandink);color:#3f2270;border-color:var(--bandink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--uit);outline-offset:2px}
+.msg{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#ffffff1f}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.fig b{display:block;font-family:Sora,sans-serif;font-size:clamp(26px,3.5vw,36px);line-height:1}
+.fig span{font-size:14px;opacity:.88}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:13px;color:var(--soft);font-weight:700;background:var(--lila);white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--leeg);min-width:110px}
+.bar i{display:block;height:100%}
+.names{font-size:14px}
+.bar+.small{white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;margin:1px 2px 1px 0;white-space:nowrap}
+.tag.u{background:#ffc93c55}
+.tag.n{background:color-mix(in srgb,var(--nee) 18%,var(--bg))}
+.mx th.ln,.mx td.ln{position:sticky;left:0;background:var(--bg);z-index:1;white-space:nowrap;border-right:1px solid var(--line)}
+.mx thead th.ln{background:var(--lila)}
+.mx td.c{padding:4px;text-align:center}
+.mx thead th.c{text-align:center;padding:8px 4px}
+.cel{display:grid;place-items:center;width:38px;height:32px;margin:auto;border-radius:8px;font-weight:700;font-size:14px;position:relative;background:var(--leeg);color:var(--soft)}
+.cel.ja{background:var(--ja);color:#fff}
+.cel.nee{background:var(--nee);color:#fff}
+.cel.u::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--uit);border:2px solid var(--bg)}
+.cel.w{outline:2.5px dashed var(--uit);outline-offset:-2px}
+.small{font-size:13px;color:var(--soft)}
+.del{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--soft);border-radius:8px;padding:4px 8px;cursor:pointer;min-height:32px}
+.del.sure{border-color:var(--nee);color:var(--nee)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:10px;color:var(--soft)}
+.legend .cel{display:inline-grid;width:24px;height:20px;vertical-align:-5px;margin-right:6px;font-size:12px}
+.demo{margin:0 0 4px;font-size:14px;color:var(--soft)}
+textarea{width:100%;min-height:140px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.cel{width:30px;height:28px}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <h1>Docentoverzicht genetica</h1>
+    <p>Zie per klas wie welke leerdoelen beheerst, wie ze wil uitleggen en wie nog hulp nodig heeft. <a href="index.html">Naar de leerlingenpagina</a></p>
+    <form id="login">
+      <div><label for="code">Docentcode</label><input id="code" type="password" autocomplete="current-password" required></div>
+      <button class="btn main" type="submit">Open overzicht</button>
+      <div><label for="klas">Klas</label><select id="klas"><option value="">Alle klassen</option></select></div>
+      <button class="btn" type="button" id="ververs">Vernieuwen</button>
+    </form>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <p class="demo" id="demo" hidden>Voorbeeldgegevens: koppel eerst een database in config.js om echte leerlingen te zien.</p>
+    <h2>Per leerdoel: wie kan wie helpen?</h2>
+    <p class="small">Uitleggers hebben aangegeven dat ze het leerdoel beheersen en willen uitleggen. Hulp nodig: leerlingen die “nog niet” kozen.</p>
+    <div class="scroll"><table id="perld"></table></div>
+
+    <h2>Per leerling</h2>
+    <div class="legend">
+      <span><span class="cel ja">✓</span>Beheerst</span>
+      <span><span class="cel nee">✗</span>Nog niet</span>
+      <span><span class="cel">·</span>Niet ingevuld</span>
+      <span><span class="cel u"></span>Wil uitleggen</span>
+      <span><span class="cel ja w"></span>Zegt beheerst, maar spel onder 60%</span>
+      <span>Getal: percentage goed in de spellen</span>
+    </div>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+    <div class="tools" style="margin-top:14px">
+      <button class="btn" id="csv">Download als CSV (Excel)</button>
+      <button class="btn" id="kopie">Kopieer tabel</button>
+    </div>
+    <div id="out"></div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="leerdoelen.js"></script>
+<script>
+{
+const LD=window.LEERDOELEN||[];
+const CFG=window.SITE_CONFIG||{};
+const online=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ROWS=[],code='';
+try{code=sessionStorage.getItem('docentcode')||''}catch(e){}
+$('#code').value=code;
+
+function headers(){const h={'Content-Type':'application/json',apikey:CFG.supabaseKey};if(CFG.supabaseKey.startsWith('eyJ'))h.Authorization='Bearer '+CFG.supabaseKey;return h}
+async function rpc(fn,body){const r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:headers(),body:JSON.stringify(body)});
+ if(!r.ok){let t='';try{t=(await r.json()).message||''}catch(e){}throw new Error(t||('Fout '+r.status))}
+ const txt=await r.text();return txt?JSON.parse(txt):null}
+function msg(t){const m=$('#msg');m.hidden=!t;m.textContent=t||''}
+
+function demo(){const namen=[['Sam de Vries','4V1'],['Noor Bakker','4V1'],['Daan Jansen','4V1'],['Lotte Visser','4V1'],['Milan Smit','4V2'],['Eva Mulder','4V2'],['Finn de Boer','4V2'],['Julia Dekker','4V2']];
+ let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ return namen.map(([naam,klas],i)=>{const data={};LD.forEach((l,j)=>{const v=rnd();if(v<.15)return;const b=v<.65?'ja':'nee';const r=[];const n=Math.floor(rnd()*5);for(let k=0;k<n;k++)r.push(rnd()<(b==='ja'?.8:.4)?1:0);data[l.id]={b,u:b==='ja'&&rnd()<.3,r}});
+  return {id:'demo'+i,naam,klas,data,bijgewerkt:new Date(Date.now()-i*3600e3).toISOString()}})}
+
+async function load(){
+ if(!online){ROWS=demo();$('#demo').hidden=false;$('#login').querySelector('#code').disabled=true;msg('Er is nog geen database gekoppeld. Je ziet voorbeeldgegevens.');render();return}
+ if(!code){msg('Vul je docentcode in.');return}
+ msg('Overzicht laden...');
+ try{ROWS=await rpc('docent_overzicht',{p_code:code,p_thema:CFG.thema||'genetica-vwo4'})||[];try{sessionStorage.setItem('docentcode',code)}catch(e){}
+  msg(ROWS.length?'':'Er hebben nog geen leerlingen hun voortgang opgeslagen.');render()}
+ catch(e){msg(/docentcode/i.test(e.message)?'Deze docentcode klopt niet.':'Laden lukte niet: '+e.message)}}
+
+function score(x){const r=(x&&x.r)||[];if(!r.length)return null;return Math.round(r.filter(Boolean).length/r.length*100)}
+function rows(){const k=$('#klas').value;return ROWS.filter(r=>!k||r.klas===k)}
+function render(){
+ const sel=$('#klas'),cur=sel.value,klassen=[...new Set(ROWS.map(r=>r.klas))].sort();
+ sel.innerHTML='<option value="">Alle klassen</option>'+klassen.map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('');
+ const R=rows(),tot=R.length;
+ let ja=0,nee=0,uit=0,vul=0;R.forEach(r=>LD.forEach(l=>{const x=r.data&&r.data[l.id];if(!x||!x.b)return;vul++;if(x.b==='ja')ja++;else nee++;if(x.u)uit++}));
+ $('#figs').innerHTML=[[tot,'leerlingen'],[vul?Math.round(ja/vul*100)+'%':'–','van de ingevulde leerdoelen beheerst'],[nee,'keer “nog niet”'],[uit,'keer “wil uitleggen”']].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#perld').innerHTML=`<thead><tr><th>Leerdoel</th><th>Beheerst / nog niet</th><th class="num">Spel</th><th>Uitleggers</th><th>Hulp nodig</th></tr></thead><tbody>`+LD.map(l=>{
+  const xs=R.map(r=>[r,r.data&&r.data[l.id]]);const j=xs.filter(([,x])=>x&&x.b==='ja').length,n=xs.filter(([,x])=>x&&x.b==='nee').length;
+  const sc=xs.map(([,x])=>score(x)).filter(v=>v!==null);const gem=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)+'%':'–';
+  const u=xs.filter(([,x])=>x&&x.u).map(([r])=>r.naam),h=xs.filter(([,x])=>x&&x.b==='nee').map(([r])=>r.naam);
+  return `<tr><td><b>${esc(l.n)}</b> ${esc(l.k)}</td><td><div class="bar" title="${j} beheerst, ${n} nog niet, ${tot-j-n} niet ingevuld"><i style="width:${tot?j/tot*100:0}%;background:var(--ja)"></i><i style="width:${tot?n/tot*100:0}%;background:var(--nee)"></i></div><span class="small">${j} beheerst, ${n} nog niet</span></td><td class="num">${gem}</td>
+  <td class="names">${u.map(x=>`<span class="tag u">${esc(x)}</span>`).join('')||'<span class="small">nog niemand</span>'}</td><td class="names">${h.map(x=>`<span class="tag n">${esc(x)}</span>`).join('')||'<span class="small">niemand</span>'}</td></tr>`}).join('')+'</tbody>';
+ $('#mx').innerHTML=`<thead><tr><th class="ln">Leerling</th><th>Klas</th>${LD.map(l=>`<th class="c" title="${esc(l.k)}">${esc(l.n)}</th>`).join('')}<th>Bijgewerkt</th><th></th></tr></thead><tbody>`+R.map(r=>{
+  const d=new Date(r.bijgewerkt);
+  return `<tr><td class="ln">${esc(r.naam)}</td><td>${esc(r.klas)}</td>${LD.map(l=>{const x=r.data&&r.data[l.id],s=score(x),b=x&&x.b;
+   const w=b==='ja'&&s!==null&&(x.r||[]).length>=3&&s<60;
+   return `<td class="c"><span class="cel ${b||''} ${x&&x.u?'u':''} ${w?'w':''}" title="${esc(l.k)}${s!==null?': spel '+s+'% goed':''}">${s!==null?s:b==='ja'?'✓':b==='nee'?'✗':'·'}</span></td>`}).join('')}
+   <td class="small">${isNaN(d)?'':d.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><button class="del" data-id="${esc(r.id)}">Verwijder</button></td></tr>`}).join('')+'</tbody>';
+}
+function tabel(sep){const R=rows();const q=v=>{v=String(v??'');return /[";\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=['Naam','Klas'].concat(LD.flatMap(l=>[l.n+' status',l.n+' uitleggen',l.n+' spel %']));
+ return [head].concat(R.map(r=>[r.naam,r.klas].concat(LD.flatMap(l=>{const x=r.data&&r.data[l.id];const s=score(x);return [x&&x.b==='ja'?'beheerst':x&&x.b==='nee'?'nog niet':'',x&&x.u?'ja':'',s??'']})))).map(row=>row.map(q).join(sep)).join('\n')}
+
+$('#login').addEventListener('submit',e=>{e.preventDefault();code=$('#code').value.trim();load()});
+$('#ververs').addEventListener('click',load);
+$('#klas').addEventListener('change',render);
+$('#csv').addEventListener('click',()=>{const blob=new Blob(['﻿'+tabel(';')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='leerdoelen-genetica'+($('#klas').value?'-'+$('#klas').value:'')+'.csv';document.body.appendChild(a);a.click();a.remove()});
+$('#kopie').addEventListener('click',async()=>{const t=tabel('\t');try{await navigator.clipboard.writeText(t);$('#out').innerHTML='<p class="small">Gekopieerd. Plak de tabel in Excel.</p>'}catch(e){$('#out').innerHTML='<textarea readonly></textarea>';const ta=$('#out textarea');ta.value=t;ta.select()}});
+$('#mx').addEventListener('click',async e=>{const b=e.target.closest('.del');if(!b)return;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Zeker?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Verwijder'},4000);return}
+ if(!online){ROWS=ROWS.filter(r=>r.id!==b.dataset.id);render();return}
+ try{await rpc('docent_verwijder',{p_code:code,p_id:b.dataset.id});ROWS=ROWS.filter(r=>r.id!==b.dataset.id);render()}catch(err){msg('Verwijderen lukte niet: '+err.message)}});
+
+load();
+}
+</script>
+</body>
+</html>

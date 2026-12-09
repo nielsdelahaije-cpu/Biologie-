@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leerdoelen genetica</title>
+<meta name="claude:search" content="Leerdoelenchecker voor het thema genetica in de bovenbouw. Leerlingen geven per leerdoel aan of ze het beheersen en of ze het willen uitleggen aan klasgenoten, en checken hun leerdoelen met spellen: een quiz per leerdoel, een kruisingslab met kruisingsschema's en een koppelspel met begrippen. De voortgang verschijnt als een karyogram van chromosoomparen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: een leermiddel voor de klas, helder en vrolijk maar niet kinderachtig
+   IDEA een karyogram uit het lab: elk leerdoel is een chromosoompaar dat kleurt als je het beheerst
+   PICTURE het karyogram met 12 paren bovenaan, plus het kruisingsschema als speelbord
+   COLOUR wit, diep violet (kleuring) als band, petrol voor beheersen, rood voor nog niet, geel voor uitleggen
+   TYPE Sora + Source Sans 3
+   LAYOUT violette kopband met karyogram, daaronder de leerdoelen in één kolom; op telefoon karyogram in twee rijen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13101c);--ink:light-dark(#1d1433,#ece8f5);--soft:light-dark(#5e5475,#b3aac8);--band:light-dark(#3f2270,#25173f);--bandink:#f4effc;--lila:light-dark(#f1ecf8,#1d1730);--line:light-dark(#ddd4ea,#352a4d);--ja:light-dark(#0b7f71,#3cc4b0);--nee:light-dark(#c73a52,#ff7389);--uit:#ffc93c;--leeg:light-dark(#cfc6de,#4a3f63)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+.top{background:var(--band);color:var(--bandink)}
+.toprow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+.sub{margin:6px 0 0;opacity:.85}
+.naam{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.naam label{display:block;font-size:14px;opacity:.85}
+.sync{flex-basis:100%;font-size:14px;margin:0;opacity:.9}
+.naam input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:var(--bandink);width:min(220px,100%)}
+#klas{width:110px}
+nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+nav a{color:var(--bandink);text-decoration:none;padding:10px 18px;border-radius:999px;border:1px solid #ffffff44;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--bandink);color:#3f2270}
+.karyo{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:26px;align-items:end}
+.pair{position:relative;display:flex;flex-direction:column;align-items:center;color:var(--bandink);text-decoration:none;border-radius:10px;padding:4px 0}
+.pair:hover,.pair:focus-visible{background:#ffffff18;outline:none}
+.pair svg{width:100%;max-width:64px;height:auto;display:block}
+.pair span{font-size:14px;font-weight:700;margin-top:2px}
+.ch{fill:#ffffff2a;stroke:#ffffff66;stroke-width:1}
+.bdn{fill:#ffffff30}
+.ja .ch{fill:#3cc4b0;stroke:#bff3ea}.ja .bdn{fill:#0b5f55}
+.nee .ch{fill:#ff7389;stroke:#ffd0d8}.nee .bdn{fill:#8a2236}
+.star{fill:var(--uit);stroke:#3f2270;stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:15px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.tot{font-family:Sora,sans-serif;font-weight:700;font-size:18px}
+.view[hidden]{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:9px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--soft)}
+.btn:focus-visible,.opt:focus-visible,.cell:focus-visible{outline:3px solid var(--uit);outline-offset:2px}
+.btn.main{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.btn.warn{border-color:var(--nee);color:var(--nee)}
+.grp{font-size:22px;margin:34px 0 10px}
+.ld{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.nr{width:60px;height:36px;border-radius:18px;font-size:14px;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:700;background:var(--lila);border:2px solid var(--leeg)}
+.ld.ja .nr{background:var(--ja);border-color:var(--ja);color:#fff}
+.ld.nee .nr{background:var(--bg);border-color:var(--nee);color:var(--nee)}
+.txt{margin:6px 0 12px;font-size:18px;max-width:68ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true][data-a=ja]{background:var(--ja);color:#fff}
+.seg button[aria-pressed=true][data-a=nee]{background:var(--nee);color:#fff}
+.uitl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer;font-weight:600}
+.uitl input{width:20px;height:20px;accent-color:#e0a800}
+.uitl.on{background:#ffc93c33;border-color:#e0a800}
+.meta{margin:10px 0 0;font-size:15px;color:var(--soft)}
+.meter{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--lila);vertical-align:1px;margin-left:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ja)}
+.sig{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--lila);font-size:15px}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{font:inherit;text-align:left;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.card b{font-family:Sora,sans-serif;font-size:19px;display:block;margin-bottom:4px}
+.card span{font-size:15px;color:var(--soft)}
+.card[aria-pressed=true]{border-color:var(--band);background:var(--lila);box-shadow:inset 0 0 0 1.5px var(--band)}
+.stage{margin-top:22px;padding:clamp(16px,3vw,28px);border-radius:20px;background:var(--lila)}
+.qhead{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--soft);flex-wrap:wrap}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--band);transition:width .3s}
+.q{font-size:clamp(21px,3vw,26px);margin-bottom:16px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:17px;text-align:left;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.goed{border-color:var(--ja);background:color-mix(in srgb,var(--ja) 16%,var(--bg))}
+.opt.fout{border-color:var(--nee);background:color-mix(in srgb,var(--nee) 14%,var(--bg))}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg);border-left:5px solid var(--soft)}
+.fb.goed{border-color:var(--ja)}.fb.fout{border-color:var(--nee)}
+.fb p{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--bandink)}
+.cross{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:18px;margin:10px 0 16px}
+.cross b{font-family:Sora,sans-serif;font-size:24px}
+.lab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.pun{border-collapse:separate;border-spacing:6px}
+.pun th{font-family:Sora,sans-serif;font-size:18px;width:64px;height:48px;background:var(--bg);border-radius:10px;color:var(--soft)}
+.pun th.c{background:transparent;color:var(--soft);font-size:13px;font-weight:600}
+.cell{width:86px;height:68px;font-family:Sora,sans-serif;font-size:19px;border-radius:12px;border:2px dashed var(--leeg);background:var(--bg);color:var(--ink);cursor:pointer}
+.cell.sel{border:2.5px solid var(--band);border-style:solid}
+.cell.vol{border-style:solid}
+.cell.goed{border:2.5px solid var(--ja);background:color-mix(in srgb,var(--ja) 18%,var(--bg))}
+.cell.fout{border:2.5px solid var(--nee);background:color-mix(in srgb,var(--nee) 16%,var(--bg))}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.pal .chip{font-family:Sora,sans-serif;font-size:17px;min-width:64px}
+.howto{font-size:15px;color:var(--soft);margin:0 0 6px}
+.koppel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+.kcol{display:grid;gap:8px;align-content:start}
+.k{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.k.term{font-family:Sora,sans-serif;font-weight:600}
+.k.sel{border-color:var(--band);box-shadow:inset 0 0 0 1.5px var(--band)}
+.k.done{border-color:var(--ja);background:color-mix(in srgb,var(--ja) 16%,var(--bg));cursor:default;opacity:.8}
+.k.mis{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.k.mis{animation:none}.bar i{transition:none}}
+.big{font-family:Sora,sans-serif;font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1}
+.copybox{width:100%;min-height:160px;font:15px/1.4 ui-monospace,monospace;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--soft);margin-top:28px}
+sup{font-size:.65em}
+footer{border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:760px){.menu{grid-template-columns:minmax(0,1fr)}.lab{grid-template-columns:minmax(0,1fr)}.koppel{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.karyo{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:10px}.cell{width:66px;height:58px;font-size:16px}.pun th{width:48px}.ld{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="toprow">
+      <div>
+        <h1>Leerdoelen genetica</h1>
+        <p class="sub">Vwo 4, thema genetica. Geef per leerdoel aan wat je al kunt en check het met een spel.</p>
+      </div>
+      <div class="naam"><div><label for="naam">Voor- en achternaam</label><input id="naam" autocomplete="name" placeholder="Bijv. Sam de Vries"></div><div><label for="klas">Klas</label><input id="klas" placeholder="Bijv. 4V2" autocomplete="off"></div><p class="sync" id="sync" role="status"></p></div>
+    </div>
+    <div class="karyo" id="karyo" aria-label="Overzicht van je leerdoelen als karyogram"></div>
+    <div class="legend">
+      <span class="tot" id="tot"></span>
+      <span><i style="background:#3cc4b0"></i>Beheers ik</span>
+      <span><i style="background:#ff7389"></i>Nog niet</span>
+      <span><i style="background:#ffffff40;border:1px solid #ffffff88"></i>Nog niet ingevuld</span>
+      <span><i style="background:var(--uit);border-radius:50%"></i>Wil ik uitleggen</span>
+    </div>
+    <nav aria-label="Onderdelen">
+      <a href="#leerdoelen" data-v="leerdoelen">Leerdoelen</a>
+      <a href="#spellen" data-v="spellen">Spellen</a>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="view" id="v-leerdoelen">
+      <div class="tools">
+        <button class="btn main" id="kopieer">Kopieer overzicht voor je docent</button>
+        <button class="btn" id="mix">Check alles met een mixquiz</button>
+        <button class="btn warn" id="wis">Alles wissen</button>
+      </div>
+      <div id="export"></div>
+      <div id="lijst"></div>
+    </section>
+
+    <section class="view" id="v-spellen" hidden>
+      <h2 style="font-size:28px;margin-bottom:14px">Check je leerdoelen met een spel</h2>
+      <div class="menu" id="menu">
+        <button class="card" data-g="kruising"><b>Kruisingslab</b><span>Vul het kruisingsschema in. Monohybride, intermediair, X-chromosomaal en bloedgroepen.</span></button>
+        <button class="card" data-g="koppel"><b>Begrippen koppelen</b><span>Koppel zes begrippen zo snel mogelijk aan de juiste omschrijving.</span></button>
+        <button class="card" data-g="quiz"><b>Leerdoelenquiz</b><span>Tien vragen door alle leerdoelen heen, met uitleg na elk antwoord.</span></button>
+      </div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </section>
+
+    <p class="note">Je antwoorden en spelscores worden in deze browser bewaard en, als je naam en klas hebt ingevuld, ook gedeeld met je docent. De leerdoelen volgen het leerdoelenoverzicht van thema 3 Genetica.</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="leerdoelen.js"></script>
+<script>
+{
+const LD=window.LEERDOELEN;
+const Q=[
+ {ld:'l311',q:'Wat is een allel?',a:['Een variant van een gen','Een paar homologe chromosomen','De plaats van een gen op een chromosoom','Een deel van een chromosoom zonder genen'],u:'Een gen kan in verschillende varianten voorkomen. Die varianten heten allelen.'},
+ {ld:'l311',q:'Waardoor wordt het fenotype bepaald?',a:['Door het genotype en invloeden uit het milieu samen','Alleen door het genotype','Alleen door het milieu','Alleen door de dominante allelen'],u:'Het fenotype is het resultaat van het genotype én milieufactoren, zoals voeding of temperatuur. Een niet-erfelijke verandering door het milieu heet een modificatie.'},
+ {ld:'l311',q:'Wat is het genoom van een organisme?',a:['Alle erfelijke informatie (al het DNA) van dat organisme','Alle genen die tot expressie komen','De combinatie van allelen voor één eigenschap','Het overzicht van alle chromosomen in een foto'],u:'Het genoom is al het DNA van een organisme. Een geordende foto van de chromosomen heet een karyogram.'},
+ {ld:'l312',q:'Hoeveel autosomen heeft een menselijke lichaamscel?',a:['44','46','23','22'],u:'Een lichaamscel heeft 46 chromosomen: 22 paar autosomen (44) en één paar geslachtschromosomen.'},
+ {ld:'l312',q:'Wat is een verschil tussen het X- en het Y-chromosoom?',a:['Het X-chromosoom is veel groter en bevat veel meer genen','Het Y-chromosoom bevat meer genen dan het X-chromosoom','Alleen het X-chromosoom is een geslachtschromosoom','Ze zijn even groot, maar hebben andere allelen'],u:'X en Y zijn allebei geslachtschromosomen. Het Y-chromosoom is klein en draagt maar weinig genen.'},
+ {ld:'l312',q:'Wat geldt voor twee homologe autosomen?',a:['Ze hebben dezelfde genen op dezelfde plaatsen, maar mogelijk andere allelen','Ze zijn altijd precies identiek','Ze zijn de twee chromatiden van één chromosoom','Ze komen allebei van de moeder'],u:'Homologe chromosomen komen van verschillende ouders. Ze dragen dezelfde genen, maar de allelen kunnen verschillen. X en Y bij een man zijn maar voor een klein deel homoloog.'},
+ {ld:'l313',q:'Al je lichaamscellen bevatten hetzelfde DNA. Waarom verschilt een spiercel dan van een levercel?',a:['In beide cellen komen andere genen tot expressie','Spiercellen hebben andere chromosomen','Levercellen hebben meer genen','Het DNA verandert tijdens de ontwikkeling van de cel'],u:'Welke genen worden afgelezen (genexpressie), bepaalt welke eiwitten een cel maakt en dus wat voor cel het wordt.'},
+ {ld:'l313',q:'Wat wordt bedoeld met genexpressie?',a:['Het aflezen van een gen, zodat het product ervan (meestal een eiwit) gemaakt wordt','Het verdubbelen van een gen voor de celdeling','Het doorgeven van een gen aan de nakomelingen','Het ontstaan van een nieuw allel'],u:'Bij genexpressie wordt de informatie van een gen gebruikt om een eiwit te maken. Milieufactoren kunnen genexpressie beïnvloeden.'},
+ {ld:'l313',q:'Waarom kan een verandering in de DNA-sequentie van een gen een eigenschap veranderen?',a:['Er kan een ander of niet-werkend eiwit gemaakt worden','Het gen verhuist naar een ander chromosoom','Het aantal chromosomen verandert altijd','Een verandering in de sequentie heeft nooit gevolgen'],u:'De volgorde van de basen bepaalt welk eiwit wordt gemaakt. Een andere sequentie kan een ander eiwit opleveren, en daarmee een ander fenotype.'},
+ {ld:'l321',q:'Een plant met genotype Aa heeft dezelfde bloemkleur als een plant met AA. Wat kun je concluderen?',a:['Allel A is dominant over allel a','Allel a is dominant over allel A','De overerving is intermediair','De bloemkleur wordt niet door genen bepaald'],u:'Als het heterozygote genotype hetzelfde fenotype geeft als het homozygoot dominante genotype, dan is A dominant.'},
+ {ld:'l321',q:'Rode leeuwenbekjes (RR) gekruist met witte (rr) geven alleen roze nakomelingen. Hoe heet deze vorm van overerving?',a:['Intermediair','Dominant-recessief','X-chromosomaal','Gekoppeld'],u:'Bij intermediaire overerving ligt het fenotype van de heterozygoot tussen dat van beide homozygoten in.'},
+ {ld:'l321',q:'Een heterozygoot lijkt sterk op de homozygoot dominante vorm, maar wijkt er een beetje van af. Hoe heet dit?',a:['Onvolledig dominant','Intermediair','Recessief','Codominant'],u:'Bij onvolledige dominantie komt het recessieve allel een klein beetje tot uiting. Bij intermediair ligt de heterozygoot precies tussen beide homozygoten in.'},
+ {ld:'l322',q:'Wat wordt bedoeld met recombinatie?',a:['Het ontstaan van nieuwe combinaties van allelen bij de vorming van geslachtscellen en bij de bevruchting','Het ontstaan van een nieuw allel door een verandering in het DNA','Het kopiëren van DNA vóór de celdeling','Het samenvoegen van twee genen tot één gen'],u:'Recombinatie levert nieuwe combinaties van bestaande allelen op. Nieuwe allelen ontstaan door mutatie.'},
+ {ld:'l322',q:'Een organisme heeft 2n = 6. Hoeveel verschillende gameten zijn er mogelijk door onafhankelijke verdeling van chromosomen, zonder crossing-over?',a:['8','6','9','64'],u:'Bij n = 3 chromosoomparen zijn er 2<sup>3</sup> = 8 combinaties mogelijk.'},
+ {ld:'l322',q:'Welke twee processen zorgen samen voor genetische variatie in een populatie?',a:['Mutatie en recombinatie','Mitose en celgroei','Modificatie en mitose','Genexpressie en eiwitsynthese'],u:'Mutaties leveren nieuwe allelen; recombinatie zorgt voor nieuwe combinaties van allelen.'},
+ {ld:'l331',q:'Je kruist Aa × Aa. A is dominant. Welke fenotypeverhouding verwacht je bij de nakomelingen?',a:['3 : 1','1 : 1','1 : 2 : 1','Alle nakomelingen hetzelfde'],u:'De genotypen zijn 1 AA : 2 Aa : 1 aa. AA en Aa hebben hetzelfde fenotype, dus 3 : 1.'},
+ {ld:'l331',q:'Een cavia heeft het dominante fenotype. Met welke cavia doe je een testkruising om te weten of hij homozygoot is?',a:['Met een homozygoot recessieve cavia','Met een homozygoot dominante cavia','Met een heterozygote cavia','Met een van zijn eigen nakomelingen'],u:'Bij een testkruising met aa zie je het genotype van de ouder direct terug: verschijnen er recessieve nakomelingen, dan was de ouder heterozygoot.'},
+ {ld:'l331',q:'Welke gameten maakt een ouder met genotype Aa?',a:['A en a','Alleen Aa','AA en aa','Alleen A'],u:'Een gameet is haploïd en krijgt één allel van elk gen: de helft krijgt A, de andere helft a.'},
+ {ld:'l332',q:'Je kruist Aa × aa. Welke genotypeverhouding verwacht je?',a:['1 Aa : 1 aa','1 AA : 2 Aa : 1 aa','3 Aa : 1 aa','Alleen Aa'],u:'Ouder Aa maakt gameten A en a, ouder aa alleen a. Dat geeft de helft Aa en de helft aa.'},
+ {ld:'l332',q:'Je kruist Aa × Aa. Hoe groot is de kans dat een nakomeling met het dominante fenotype heterozygoot is?',a:['2/3','1/2','3/4','1/4'],u:'Van de nakomelingen met het dominante fenotype is 1 deel AA en 2 delen Aa. De kans op Aa is dus 2/3.'},
+ {ld:'l332',q:'In een stamboom krijgen twee ouders zonder aandoening een kind met de aandoening. Wat kun je concluderen?',a:['Het allel voor de aandoening is recessief en beide ouders zijn drager','Het allel voor de aandoening is dominant','Eén van de ouders is homozygoot recessief','De aandoening is niet erfelijk'],u:'Beide ouders hebben een allel dat bij hen niet tot uiting komt. Dat allel is dus recessief en de ouders zijn heterozygoot (drager).'},
+ {ld:'l341',q:'Welke geslachtschromosomen heeft een man?',a:['XY','XX','YY','Alleen X'],u:'Een vrouw heeft XX, een man XY.'},
+ {ld:'l341',q:'Wat bepaalt of een bevruchte eicel een jongen of een meisje wordt?',a:['Of de zaadcel een X- of een Y-chromosoom bevat','Of de eicel een X- of een Y-chromosoom bevat','Het aantal autosomen in de zaadcel','De temperatuur tijdens de zwangerschap'],u:'Elke eicel bevat een X. De zaadcel bevat een X (meisje) of een Y (jongen).'},
+ {ld:'l341',q:'Hoe groot is bij elke zwangerschap de kans op een jongen?',a:['1/2','1/4','Hangt af van het aantal eerdere kinderen','3/4'],u:'De helft van de zaadcellen bevat een X en de helft een Y, dus de kans is steeds 1/2.'},
+ {ld:'l342',q:'Kleurenblindheid is X-chromosomaal recessief. Moeder is X<sup>A</sup>X<sup>a</sup>, vader is X<sup>A</sup>Y. Hoe groot is de kans dat een zoon kleurenblind is?',a:['1/2','1/4','0','1'],u:'Een zoon krijgt Y van zijn vader en een X van zijn moeder. De moeder geeft X<sup>a</sup> met kans 1/2.'},
+ {ld:'l342',q:'Waarom komen X-chromosomaal recessieve aandoeningen vaker voor bij mannen?',a:['Mannen hebben één X-chromosoom, dus één recessief allel is genoeg','Het Y-chromosoom is zwakker dan het X-chromosoom','Mannen krijgen hun X-chromosoom van hun vader','Vrouwen hebben geen genen op hun X-chromosomen'],u:'Een man heeft geen tweede X met een dominant allel dat het recessieve allel kan maskeren.'},
+ {ld:'l342',q:'Een kleurenblinde vader (X<sup>a</sup>Y) en een homozygoot normale moeder (X<sup>A</sup>X<sup>A</sup>) krijgen dochters. Wat geldt voor de dochters?',a:['Ze zijn allemaal draagster (X<sup>A</sup>X<sup>a</sup>)','Ze zijn allemaal kleurenblind','De helft is kleurenblind','Ze zijn allemaal homozygoot normaal'],u:'Elke dochter krijgt X<sup>a</sup> van haar vader en X<sup>A</sup> van haar moeder.'},
+ {ld:'l342',q:'In een stamboom heeft een aangedane vader (moeder gezond) alleen aangedane dochters en alleen gezonde zonen. Welke overerving past hier het best bij?',a:['X-chromosomaal dominant','X-chromosomaal recessief','Autosomaal recessief','Via het Y-chromosoom'],u:'Een vader geeft zijn X aan alle dochters en aan geen enkele zoon. Als alle dochters het hebben, past een dominant allel op het X-chromosoom.'},
+ {ld:'l351',q:'Je kruist AaBb × AaBb. De genen erven onafhankelijk over. Welke fenotypeverhouding verwacht je?',a:['9 : 3 : 3 : 1','3 : 1','1 : 1 : 1 : 1','1 : 2 : 1'],u:'Elk gen afzonderlijk geeft 3 : 1. Gecombineerd geeft dat (3 : 1) × (3 : 1) = 9 : 3 : 3 : 1.'},
+ {ld:'l351',q:'Welke gameten maakt een individu met genotype AaBb bij onafhankelijke overerving?',a:['AB, Ab, aB en ab','Aa en Bb','AB en ab','A, a, B en b'],u:'Elke gameet krijgt één allel van elk gen. Door onafhankelijke overerving zijn alle vier combinaties even waarschijnlijk.'},
+ {ld:'l351',q:'Je kruist AaBb × aabb. Hoe groot is de kans op een nakomeling met genotype aabb?',a:['1/4','1/16','1/2','3/16'],u:'AaBb maakt vier soorten gameten (elk 1/4); aabb alleen ab. Alleen gameet ab geeft aabb, dus 1/4.'},
+ {ld:'l361',q:'Een ouder met bloedgroep A (I<sup>A</sup>i) krijgt kinderen met een ouder met bloedgroep B (I<sup>B</sup>i). Welke bloedgroepen zijn mogelijk bij de kinderen?',a:['A, B, AB en O','Alleen A en B','Alleen AB','A, B en AB'],u:'Mogelijke genotypen: I<sup>A</sup>I<sup>B</sup> (AB), I<sup>A</sup>i (A), I<sup>B</sup>i (B) en ii (O). Er zijn hier drie allelen: multipele allelen.'},
+ {ld:'l361',q:'Bij muizen is het allel voor een gele vacht (Y) dominant en in homozygote vorm letaal. Je kruist Yy × Yy. Welke verhouding geel : niet-geel verwacht je bij de geboren jongen?',a:['2 : 1','3 : 1','1 : 1','1 : 2 : 1'],u:'Je verwacht 1 YY : 2 Yy : 1 yy, maar YY sterft vóór de geboorte. Er blijven 2 gele (Yy) op 1 niet-gele (yy) over.'},
+ {ld:'l361',q:'Genen A en B liggen dicht bij elkaar op hetzelfde chromosoom. Een plant AB/ab wordt gekruist met ab/ab. Wat verwacht je vooral?',a:['Vooral nakomelingen met de ouderlijke combinaties, weinig recombinanten','Vier fenotypen in de verhouding 1 : 1 : 1 : 1','Vier fenotypen in de verhouding 9 : 3 : 3 : 1','Alleen recombinante nakomelingen'],u:'Gekoppelde genen erven meestal samen over. Alleen door crossing-over ontstaan nieuwe combinaties, en dat gebeurt weinig als de genen dicht bij elkaar liggen.'},
+ {ld:'l362',q:'Van wie erf je je mitochondriale DNA?',a:['Alleen van je moeder','Alleen van je vader','Van allebei je ouders voor de helft','Van je vader als je een jongen bent, van je moeder als je een meisje bent'],u:'De mitochondriën van een embryo komen uit de eicel. Mitochondriën uit de zaadcel worden niet doorgegeven.'},
+ {ld:'l362',q:'Een vrouw heeft een aandoening die veroorzaakt wordt door een mutatie in haar mitochondriale DNA. Wat verwacht je bij haar kinderen?',a:['Zowel zonen als dochters kunnen de aandoening erven','Alleen haar zonen kunnen de aandoening erven','Alleen haar dochters kunnen de aandoening erven','Geen enkel kind erft de aandoening'],u:'Alle kinderen krijgen mitochondriën van de moeder. Het geslacht van het kind maakt dus niet uit.'},
+ {ld:'l362',q:'Een man heeft een mitochondriale aandoening. Kan hij die doorgeven aan zijn kinderen?',a:['Nee, zijn mitochondriën worden niet doorgegeven','Ja, aan al zijn kinderen','Ja, maar alleen aan zijn zonen','Ja, maar alleen aan zijn dochters'],u:'Een vader geeft geen mitochondriaal DNA door. In een stamboom zie je de aandoening dus alleen via de moederlijn verder gaan.'},
+ {ld:'l363',q:'Wat is het resultaat van meiose I?',a:['Twee haploïde cellen: de homologe chromosomen zijn van elkaar gescheiden','Twee diploïde cellen: de chromatiden zijn van elkaar gescheiden','Vier haploïde cellen met elk één chromatide per chromosoom','Twee cellen die identiek zijn aan de moedercel'],u:'In meiose I gaan de homologe chromosomen uit elkaar, in willekeurige combinaties. In meiose II gaan de chromatiden uit elkaar.'},
+ {ld:'l363',q:'Wanneer vindt crossing-over plaats?',a:['In profase I, tussen chromatiden van homologe chromosomen','In profase II, tussen zusterchromatiden','In de anafase van de mitose','Bij de bevruchting'],u:'Tijdens profase I liggen homologe chromosomen tegen elkaar en kunnen chromatiden stukken uitwisselen. Zo ontstaan nieuwe combinaties van allelen op één chromosoom.'},
+ {ld:'l363',q:'Wat geldt voor twee gekoppelde genen die ver uit elkaar op een chromosoom liggen?',a:['De kans op crossing-over ertussen is groot, dus er zijn meer recombinanten','De kans op crossing-over is klein, dus er zijn weinig recombinanten','Ze kunnen nooit van elkaar gescheiden worden','Ze gedragen zich als één gen'],u:'Hoe groter de afstand, hoe groter de kans dat er een crossing-over tussen de twee genen plaatsvindt.'},
+ {ld:'l371',q:'Waarom zijn eeneiige tweelingen geschikt voor onderzoek naar de invloed van het milieu?',a:['Ze hebben hetzelfde genotype, dus verschillen tussen hen komen door het milieu','Ze groeien altijd in hetzelfde gezin op','Ze hebben altijd hetzelfde fenotype','Ze hebben verschillende genotypen maar hetzelfde milieu'],u:'Eeneiige tweelingen ontstaan uit één bevruchte eicel en zijn genetisch (vrijwel) gelijk.'},
+ {ld:'l371',q:'Een eigenschap komt bij eeneiige tweelingen veel vaker bij allebei voor dan bij twee-eiige tweelingen. Wat kun je concluderen?',a:['Erfelijke aanleg speelt een grote rol bij die eigenschap','Het milieu speelt de grootste rol','De eigenschap is niet erfelijk','De eigenschap is X-chromosomaal'],u:'Eeneiige tweelingen delen al hun genen, twee-eiige gemiddeld de helft. Als eeneiige tweelingen veel vaker overeenkomen, wijst dat op een grote rol van aanleg.'},
+ {ld:'l371',q:'Hoeveel van hun allelen hebben twee-eiige tweelingen gemiddeld gemeenschappelijk?',a:['Ongeveer de helft, net als gewone broers en zussen','Allemaal','Ongeveer een kwart','Geen'],u:'Twee-eiige tweelingen ontstaan uit twee eicellen en twee zaadcellen. Genetisch zijn ze gewone broers of zussen.'},
+ {ld:'l372',q:'Wat wordt bedoeld met epigenetica?',a:['Veranderingen in genexpressie zonder dat de DNA-sequentie verandert','Veranderingen in de basenvolgorde van het DNA','Het uitwisselen van stukken chromosoom bij de meiose','De overerving van genen op het X-chromosoom'],u:'Bij epigenetica worden genen aan- of uitgezet, bijvoorbeeld door chemische groepjes op het DNA, terwijl de sequentie gelijk blijft.'},
+ {ld:'l372',q:'Hoe kan een epigenetische verandering een eigenschap beïnvloeden?',a:['Methylgroepen op het DNA kunnen een gen minder goed afleesbaar maken','Er ontstaat een nieuw allel','Er komt een extra chromosoom bij','Het gen verplaatst naar een ander chromosoom'],u:'Methylering van DNA kan een gen uitschakelen. Het gen is er nog wel, maar komt niet meer tot expressie.'},
+ {ld:'l372',q:'Waarom kan overerving door epigenetica anders uitpakken dan je op basis van het genotype verwacht?',a:['Epigenetische markeringen worden beïnvloed door het milieu en kunnen soms worden doorgegeven','Epigenetica verandert de allelen van de ouders','Epigenetica werkt alleen bij X-chromosomale genen','Epigenetica zorgt ervoor dat recessieve allelen dominant worden'],u:'Twee individuen met hetzelfde genotype kunnen door epigenetische verschillen een ander fenotype hebben. Sommige markeringen gaan zelfs over op de volgende generatie.'}
+];
+const PAIRS=[
+ {ld:'l311',t:'Allel',d:'Een variant van een gen'},
+ {ld:'l311',t:'Genotype',d:'De combinatie van allelen die een individu heeft'},
+ {ld:'l311',t:'Fenotype',d:'De waarneembare eigenschap, bepaald door genotype en milieu'},
+ {ld:'l311',t:'Genoom',d:'Alle erfelijke informatie van een organisme'},
+ {ld:'l311',t:'Modificatie',d:'Niet-erfelijke verandering van het fenotype door het milieu'},
+ {ld:'l312',t:'Autosoom',d:'Chromosoom dat geen geslachtschromosoom is'},
+ {ld:'l312',t:'Homologe chromosomen',d:'Twee chromosomen met dezelfde genen op dezelfde plaatsen, één van elke ouder'},
+ {ld:'l313',t:'Genexpressie',d:'Het aflezen van een gen zodat het product ervan gemaakt wordt'},
+ {ld:'l321',t:'Homozygoot',d:'Twee dezelfde allelen voor een gen'},
+ {ld:'l321',t:'Heterozygoot',d:'Twee verschillende allelen voor een gen'},
+ {ld:'l321',t:'Recessief',d:'Allel dat alleen tot uiting komt als er geen dominant allel aanwezig is'},
+ {ld:'l321',t:'Intermediair',d:'De heterozygoot heeft een fenotype tussen beide homozygoten in'},
+ {ld:'l322',t:'Recombinatie',d:'Het ontstaan van nieuwe combinaties van bestaande allelen'},
+ {ld:'l331',t:'Testkruising',d:'Kruising met een homozygoot recessief individu om een genotype te achterhalen'},
+ {ld:'l361',t:'Letale factor',d:'Allel dat in homozygote vorm tot de dood leidt'},
+ {ld:'l361',t:'Multipele allelen',d:'Er bestaan meer dan twee allelen voor één gen'},
+ {ld:'l363',t:'Crossing-over',d:'Uitwisseling van stukken tussen chromatiden van homologe chromosomen'},
+ {ld:'l372',t:'Epigenetica',d:'Veranderingen in genexpressie zonder verandering van de DNA-sequentie'}
+];
+const KT=[
+ {id:'mono',ld:'l331',naam:'Monohybride',tekst:'Bij erwten is het allel voor gele zaden (A) dominant over het allel voor groene zaden (a).',ord:['A','a'],p1:[['A','A'],['A','a'],['a','a']],p2:[['A','A'],['A','a'],['a','a']],fen:g=>g.includes('A')?'geel':'groen'},
+ {id:'inter',ld:'l321',naam:'Intermediair',tekst:'Bij leeuwenbekjes erft de bloemkleur intermediair over: RR is rood, Rr is roze en rr is wit.',ord:['R','r'],p1:[['R','R'],['R','r'],['r','r']],p2:[['R','R'],['R','r'],['r','r']],fen:g=>g.join('')==='RR'?'rood':g.join('')==='rr'?'wit':'roze'},
+ {id:'x',ld:'l342',naam:'X-chromosomaal',tekst:'Kleurenblindheid erft X-chromosomaal recessief over. X<sup>A</sup> is het allel voor normaal kleurenzien, X<sup>a</sup> voor kleurenblindheid.',ord:['XA','Xa','Y'],p1:[['XA','XA'],['XA','Xa'],['Xa','Xa']],p2:[['XA','Y'],['Xa','Y']],sekse:true,fen:g=>(g.includes('Y')?'zoon ':'dochter ')+(g.includes('XA')?'normaal':'kleurenblind')},
+ {id:'bloed',ld:'l361',naam:'Bloedgroepen',tekst:'Bij het AB0-systeem zijn I<sup>A</sup> en I<sup>B</sup> codominant en is i recessief.',ord:['IA','IB','i'],p1:[['IA','IA'],['IA','i'],['IB','IB'],['IB','i'],['IA','IB'],['i','i']],p2:[['IA','IA'],['IA','i'],['IB','IB'],['IB','i'],['IA','IB'],['i','i']],fen:g=>g.includes('IA')&&g.includes('IB')?'AB':g.includes('IA')?'A':g.includes('IB')?'B':'O'}
+];
+const KEY='genetica-vwo4-v2';
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+let S={naam:'',klas:'',id:uuid(),ld:{}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==='object')S={naam:o.naam||'',klas:o.klas||'',id:o.id||S.id,ld:o.ld||{}}}}catch(e){}
+const CFG=window.SITE_CONFIG||{};
+const online=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let syncT=null,syncBusy=false,syncAgain=false;
+function syncMsg(t){const el=document.getElementById('sync');if(el)el.textContent=t}
+function syncStatus(){if(!online)return syncMsg('');if(!S.naam.trim()||!S.klas.trim())return syncMsg('Vul je naam en klas in, dan ziet je docent je voortgang.')}
+async function sync(){if(!online||!S.naam.trim()||!S.klas.trim())return syncStatus();
+ if(syncBusy){syncAgain=true;return}syncBusy=true;syncMsg('Opslaan bij je docent...');
+ const h={'Content-Type':'application/json',apikey:CFG.supabaseKey};if(CFG.supabaseKey.startsWith('eyJ'))h.Authorization='Bearer '+CFG.supabaseKey;
+ const data={};LD.forEach(l=>{const x=S.ld[l.id];if(x)data[l.id]={b:x.b,u:!!x.u,r:(x.r||[]).slice(-6)}});
+ try{const res=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/opslaan',{method:'POST',headers:h,body:JSON.stringify({p_id:S.id,p_naam:S.naam.trim(),p_klas:S.klas.trim(),p_thema:CFG.thema||'genetica-vwo4',p_data:data})});
+  if(!res.ok)throw new Error(res.status);syncMsg('Opgeslagen bij je docent om '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+'.')}
+ catch(e){syncMsg('Opslaan bij je docent lukte niet. Je voortgang staat wel in deze browser; het wordt opnieuw geprobeerd bij je volgende wijziging.')}
+ syncBusy=false;if(syncAgain){syncAgain=false;sync()}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(sync,1200)};
+const rec=id=>S.ld[id]||(S.ld[id]={b:null,u:false,r:[]});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nrOf=id=>LD.findIndex(l=>l.id===id)+1;
+function score(id){const r=rec(id).r||[];if(!r.length)return null;const ok=r.filter(Boolean).length;return {ok,n:r.length,p:ok/r.length}}
+function log(id,good){const x=rec(id);x.r=(x.r||[]).concat(good?1:0).slice(-6);save();renderAll()}
+
+/* karyogram */
+function chrom(x,y,h){const c=y+h*0.38,w=14,r=7;
+ let d=`M${x} ${y+r}a${r} ${r} 0 0 1 ${w} 0V${c-4}q0 4-3 4q3 0 3 4V${y+h-r}a${r} ${r} 0 0 1-${w} 0V${c+4}q0-4 3-4q-3 0-3-4Z`;
+ const bands=[0.14,0.26,0.55,0.7,0.84].map(f=>`<rect class="bdn" x="${x+1}" y="${(y+h*f).toFixed(1)}" width="${w-2}" height="${(h*0.05).toFixed(1)}"/>`).join('');
+ return `<path class="ch" d="${d}"/>${bands}`}
+function renderKaryo(){
+ $('#karyo').innerHTML=LD.map((l,i)=>{const x=rec(l.id),h=Math.round(112-i*4.5),y=130-h,st=x.b||'leeg';
+  return `<a class="pair ${st}" href="#leerdoelen" data-to="${l.id}" title="${esc(l.k)}"><svg viewBox="0 0 44 134" aria-hidden="true">${chrom(6,y,h)}${chrom(24,y,h)}${x.u?'<circle class="star" cx="22" cy="8" r="6"/>':''}</svg><span>${l.n}</span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(l.k)}: ${st==='ja'?'beheerst':st==='nee'?'nog niet':'niet ingevuld'}</span></a>`}).join('');
+ const ja=LD.filter(l=>rec(l.id).b==='ja').length,u=LD.filter(l=>rec(l.id).u).length;
+ $('#tot').textContent=`${ja} van ${LD.length} beheerst, ${u} om uit te leggen`;
+}
+/* leerdoelenlijst */
+function renderList(){let g='';
+ $('#lijst').innerHTML=LD.map((l,i)=>{const x=rec(l.id),s=score(l.id);
+  const head=l.g!==g?(g=l.g,`<h3 class="grp">${esc(l.g)}</h3>`):'';
+  let sig='';
+  if(s&&s.n>=3){if(x.b==='ja'&&s.p<0.6)sig='Je geeft aan dat je dit beheerst, maar in de spellen gaat het nog vaak mis. Kijk het nog eens na.';else if(x.b==='nee'&&s.p>=0.8)sig='Je scoort goed in de spellen. Misschien beheers je dit leerdoel al?';else if(!x.b)sig='Je hebt dit al geoefend. Geef ook aan of je het beheerst.'}
+  const meta=s?`Spelscore: ${s.ok} van de laatste ${s.n} goed<span class="meter"><i style="width:${Math.round(s.p*100)}%"></i></span>`:'Nog niet gecheckt met een spel';
+  return head+`<article class="ld ${x.b||''}" id="ld-${l.id}"><div class="nr">${l.n}</div><div>
+   <p class="txt">${esc(l.t)}</p>
+   <div class="ctl">
+    <div class="seg" role="group" aria-label="Beheers je dit leerdoel?"><button data-a="ja" data-id="${l.id}" aria-pressed="${x.b==='ja'}">Beheers ik</button><button data-a="nee" data-id="${l.id}" aria-pressed="${x.b==='nee'}">Nog niet</button></div>
+    <label class="uitl ${x.u?'on':''}"><input type="checkbox" id="u-${l.id}" data-a="u" data-id="${l.id}" ${x.u?'checked':''}>Ik wil dit uitleggen</label>
+    <button class="btn" data-a="check" data-id="${l.id}">Check met spel</button>
+   </div>
+   <p class="meta">${meta}</p>${sig?`<p class="sig">${sig}</p>`:''}</div></article>`}).join('');
+}
+function renderAll(){renderKaryo();renderList()}
+
+$('#lijst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.a,x=rec(id);
+ if(a==='ja'||a==='nee'){x.b=x.b===a?null:a;save();renderAll();const n=document.querySelector(`#ld-${id} [data-a="${a}"]`);n&&n.focus()}
+ if(a==='check'){go('spellen');startQuiz([id])}});
+$('#lijst').addEventListener('change',e=>{const c=e.target;if(c.dataset.a!=='u')return;rec(c.dataset.id).u=c.checked;save();renderAll();const n=$('#u-'+c.dataset.id);n&&n.focus()});
+$('#karyo').addEventListener('click',e=>{const p=e.target.closest('.pair');if(!p)return;e.preventDefault();go('leerdoelen');const t=$('#ld-'+p.dataset.to);t&&t.scrollIntoView({behavior:'smooth',block:'start'})});
+const naam=$('#naam'),klas=$('#klas');naam.value=S.naam;klas.value=S.klas;
+naam.addEventListener('input',()=>{S.naam=naam.value.slice(0,60);save()});
+klas.addEventListener('input',()=>{S.klas=klas.value.slice(0,20);save()});
+
+/* export en wissen */
+function overzicht(){const d=new Date();
+ const lines=[`Leerdoelen genetica, ${S.naam||'(naam niet ingevuld)'}${S.klas?' ('+S.klas+')':''}, ${d.toLocaleDateString('nl-NL')}`,''];
+ LD.forEach((l,i)=>{const x=rec(l.id),s=score(l.id);lines.push(`${l.n} ${l.k}: ${x.b==='ja'?'beheers ik':x.b==='nee'?'nog niet':'niet ingevuld'}${x.u?', wil uitleggen':''}${s?`, spel ${s.ok}/${s.n} goed`:''}`)});
+ return lines.join('\n')}
+$('#kopieer').addEventListener('click',async()=>{const t=overzicht(),box=$('#export');
+ try{await navigator.clipboard.writeText(t);box.innerHTML='<p class="sig">Gekopieerd. Plak het overzicht in een bericht of opdracht voor je docent.</p>'}
+ catch(e){box.innerHTML='<p class="sig">Kopiëren lukte niet automatisch. Selecteer de tekst hieronder en kopieer hem zelf.</p><textarea class="copybox" readonly></textarea>';const ta=box.querySelector('textarea');ta.value=t;ta.select()}});
+let wisKlaar=false;
+$('#wis').addEventListener('click',()=>{const b=$('#wis');
+ if(!wisKlaar){wisKlaar=true;b.textContent='Zeker weten? Klik nogmaals om alles te wissen';setTimeout(()=>{wisKlaar=false;b.textContent='Alles wissen'},5000);return}
+ wisKlaar=false;S={naam:S.naam,klas:S.klas,id:S.id,ld:{}};save();b.textContent='Alles wissen';$('#export').innerHTML='';renderAll()});
+$('#mix').addEventListener('click',()=>{go('spellen');startQuiz(null)});
+
+/* views */
+function go(v){if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);show()}
+function show(){const v=location.hash==='#spellen'?'spellen':'leerdoelen';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'))}
+window.addEventListener('hashchange',show);
+const stage=$('#stage');
+function setMenu(g){document.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed',c.dataset.g===g))}
+$('#menu').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const g=c.dataset.g;
+ if(g==='quiz')startQuiz(null);if(g==='kruising')startKruising();if(g==='koppel')startKoppel();stage.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* quiz */
+let QZ=null;
+function startQuiz(ids){setMenu('quiz');const pool=shuffle(Q.filter(q=>!ids||ids.includes(q.ld)));QZ={qs:ids?pool:pool.slice(0,10),i:0,ok:0,ids,done:false};renderQ();if(ids)setTimeout(()=>stage.scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function renderQ(){const z=QZ;
+ if(z.i>=z.qs.length){const extra=z.ids&&KT.find(k=>k.ld===z.ids[0]);
+  stage.innerHTML=`<div class="big">${z.ok} / ${z.qs.length}</div><p>${z.ok===z.qs.length?'Alles goed. Sterk!':z.ok>=z.qs.length*0.6?'Goed bezig. Bekijk de vragen die fout gingen nog eens.':'Dit leerdoel heeft nog wat aandacht nodig.'} Je score staat nu bij ${z.ids?'het leerdoel':'de leerdoelen'}.</p>
+  <div class="tools"><button class="btn main" data-q="opnieuw">Nog een keer</button>${extra?`<button class="btn" data-q="lab">Oefen ook in het Kruisingslab</button>`:''}<button class="btn" data-q="terug">Naar mijn leerdoelen</button></div>`;return}
+ const q=z.qs[z.i],opts=shuffle(q.a.map((t,k)=>({t,k})));z.done=false;
+ stage.innerHTML=`<div class="qhead"><span>Vraag ${z.i+1} van ${z.qs.length}</span><span>Leerdoel ${LD[nrOf(q.ld)-1].n}: ${esc(LD[nrOf(q.ld)-1].k)}</span></div><div class="bar"><i style="width:${z.i/z.qs.length*100}%"></i></div>
+  <h2 class="q">${q.q}</h2><div class="opts">${opts.map(o=>`<button class="opt" data-k="${o.k}">${o.t}</button>`).join('')}</div><div id="fb"></div>`}
+function quizClick(e){const z=QZ;if(!z)return;const o=e.target.closest('.opt'),qb=e.target.closest('[data-q]');
+ if(qb){const a=qb.dataset.q;if(a==='opnieuw')startQuiz(z.ids);if(a==='lab'){startKruising(KT.find(k=>k.ld===z.ids[0]).id)}if(a==='terug'){location.hash='leerdoelen';const t=z.ids&&$('#ld-'+z.ids[0]);t&&setTimeout(()=>t.scrollIntoView({block:'start'}),30)}if(a==='volgende'){z.i++;renderQ();stage.querySelector('.opt')?.focus()}return}
+ if(!o||z.done)return;z.done=true;const q=z.qs[z.i],good=+o.dataset.k===0;if(good)z.ok++;
+ stage.querySelectorAll('.opt').forEach(b=>{if(+b.dataset.k===0)b.classList.add('goed');else if(b===o)b.classList.add('fout')});
+ $('#fb').innerHTML=`<div class="fb ${good?'goed':'fout'}"><p><b>${good?'Goed!':'Helaas.'}</b> ${q.u}</p><button class="btn main" data-q="volgende">${z.i+1<z.qs.length?'Volgende vraag':'Bekijk je score'}</button></div>`;
+ log(q.ld,good);$('#fb button').focus()}
+
+/* kruisingslab */
+let KR=null;
+const fmt=t=>t.length===2&&(t[0]==='X'||t[0]==='I')?`${t[0]}<sup>${t[1]}</sup>`:t;
+const gen=(k,g)=>g.slice().sort((a,b)=>k.ord.indexOf(a)-k.ord.indexOf(b));
+const show_=(k,g)=>gen(k,g).map(fmt).join('');
+function opties(k){const set=new Map();
+ const all=k.sekse?[['XA','XA'],['XA','Xa'],['Xa','Xa'],['XA','Y'],['Xa','Y']]:[];
+ if(!k.sekse)k.ord.forEach((a,i)=>k.ord.slice(i).forEach(b=>all.push([a,b])));
+ all.forEach(g=>set.set(gen(k,g).join(' '),g));return [...set.values()]}
+function startKruising(type){setMenu('kruising');
+ const sel=type||(KR&&KR.filter)||'alle';const k=sel==='alle'?pick(KT):KT.find(t=>t.id===sel);
+ let a=pick(k.p1),b=pick(k.p2);
+ if(k.id==='mono'||k.id==='inter'){let n=0;while(a.join('')===b.join('')&&a[0]===a[1]&&n++<5)b=pick(k.p2)}
+ KR={filter:sel,k,a,b,cells:[[null,null],[null,null]],sel:[0,0],tries:0,klaar:false};renderK()}
+function renderK(){const z=KR,k=z.k;
+ const chips=[['alle','Alle soorten']].concat(KT.map(t=>[t.id,t.naam])).map(([id,n])=>`<button class="chip" data-kt="${id}" aria-pressed="${z.filter===id}">${n}</button>`).join('');
+ const l1=k.sekse?'Moeder':'Ouder 1',l2=k.sekse?'Vader':'Ouder 2';
+ const rows=z.a.map((ga,r)=>`<tr><th>${fmt(ga)}</th>${z.b.map((gb,c)=>{const v=z.cells[r][c];const cls=['cell',v?'vol':'',z.sel[0]===r&&z.sel[1]===c&&!z.klaar?'sel':'',z.mark?z.mark[r][c]:''].join(' ');return `<td><button class="${cls}" data-r="${r}" data-c="${c}" aria-label="Vak rij ${r+1} kolom ${c+1}">${v?show_(k,v):'?'}</button></td>`}).join('')}</tr>`).join('');
+ const pal=opties(k).map(g=>`<button class="chip" data-o="${g.join(' ')}">${show_(k,g)}</button>`).join('');
+ let res='';
+ if(z.klaar){const cnt=new Map();z.a.forEach(ga=>z.b.forEach(gb=>{const f=k.fen([ga,gb]);cnt.set(f,(cnt.get(f)||0)+1)}));
+  const vals=[...cnt.values()],gcd=(x,y)=>y?gcd(y,x%y):x,d=vals.reduce(gcd);
+  res=`<div class="fb goed"><p><b>Goed ingevuld!</b> Fenotypen bij de nakomelingen: ${[...cnt].map(([f,n])=>`${n/d} ${f}`).join(' : ')}.</p><button class="btn main" data-kx="nieuw">Nieuwe kruising</button></div>`}
+ else if(z.mark){res=`<div class="fb fout"><p>De rode vakken kloppen nog niet. Combineer steeds de gameet links met de gameet erboven.</p></div>`}
+ stage.innerHTML=`<div class="chips">${chips}</div>
+  <p style="margin:0">${k.tekst}</p>
+  <div class="cross"><span>${l1} <b>${show_(k,z.a)}</b></span><span>×</span><span>${l2} <b>${show_(k,z.b)}</b></span></div>
+  <div class="lab"><table class="pun"><tr><th class="c">gameten</th>${z.b.map(g=>`<th>${fmt(g)}</th>`).join('')}</tr>${rows}</table>
+  <div><p class="howto">Kies een vak en tik daarna op het genotype dat erin hoort.</p><div class="pal">${pal}</div>
+  <div class="tools">${z.klaar?'':'<button class="btn main" data-kx="check">Controleer</button>'}<button class="btn" data-kx="nieuw">${z.klaar?'Andere ouders':'Sla over'}</button></div>${res}</div></div>`}
+function kruisClick(e){const z=KR;if(!z)return;const t=e.target.closest('button');if(!t)return;const k=z.k;
+ if(t.dataset.kt){z.filter=t.dataset.kt;startKruising(t.dataset.kt);return}
+ if(t.dataset.kx==='nieuw'){startKruising(z.filter);return}
+ if(z.klaar)return;
+ if(t.dataset.r!==undefined){z.sel=[+t.dataset.r,+t.dataset.c];renderK();return}
+ if(t.dataset.o){z.cells[z.sel[0]][z.sel[1]]=t.dataset.o.split(' ');z.mark=null;
+  const next=[[0,0],[0,1],[1,0],[1,1]].find(([r,c])=>!z.cells[r][c]);if(next)z.sel=next;renderK();return}
+ if(t.dataset.kx==='check'){if(z.cells.flat().some(v=>!v)){z.mark=null;renderK();stage.querySelector('.howto').textContent='Vul eerst alle vier de vakken in.';return}
+  z.mark=z.cells.map((row,r)=>row.map((v,c)=>gen(k,v).join(' ')===gen(k,[z.a[r],z.b[c]]).join(' ')?'goed':'fout'));
+  const ok=z.mark.flat().every(m=>m==='goed');z.tries++;
+  if(z.tries===1)log(k.ld,ok);
+  if(ok)z.klaar=true;renderK()}}
+
+/* koppelspel */
+let KP=null;
+function startKoppel(){setMenu('koppel');const set=shuffle(PAIRS).slice(0,6);
+ KP={set,L:shuffle(set),R:shuffle(set),sel:null,done:new Set(),miss:new Set(),t0:Date.now(),end:0};renderKP()}
+function renderKP(){const z=KP;
+ if(z.done.size===z.set.length){const s=Math.round((z.end-z.t0)/1000);
+  stage.innerHTML=`<div class="big">${s} sec</div><p>${z.set.length-z.miss.size} van de ${z.set.length} begrippen in één keer goed gekoppeld.</p><div class="tools"><button class="btn main" data-kp="nieuw">Nieuwe ronde</button></div>`;return}
+ stage.innerHTML=`<p class="howto">Kies een begrip en daarna de omschrijving die erbij hoort.</p><div class="koppel">
+  <div class="kcol">${z.L.map(p=>`<button class="k term ${z.done.has(p.t)?'done':''} ${z.sel===p.t?'sel':''}" data-t="${esc(p.t)}" ${z.done.has(p.t)?'disabled':''}>${esc(p.t)}</button>`).join('')}</div>
+  <div class="kcol">${z.R.map(p=>`<button class="k ${z.done.has(p.t)?'done':''}" data-d="${esc(p.t)}" ${z.done.has(p.t)?'disabled':''}>${esc(p.d)}</button>`).join('')}</div></div>`}
+function koppelClick(e){const z=KP;if(!z)return;const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.kp){startKoppel();return}
+ if(b.dataset.t){z.sel=b.dataset.t;renderKP();stage.querySelector(`[data-t="${CSS.escape(z.sel)}"]`)?.focus();return}
+ if(b.dataset.d&&z.sel){const p=z.set.find(x=>x.t===z.sel);
+  if(b.dataset.d===z.sel){z.done.add(z.sel);if(!z.miss.has(z.sel))log(p.ld,true);z.sel=null;if(z.done.size===z.set.length)z.end=Date.now();renderKP()}
+  else{if(!z.miss.has(z.sel)){z.miss.add(z.sel);log(p.ld,false)}b.classList.remove('mis');void b.offsetWidth;b.classList.add('mis')}}}
+
+stage.addEventListener('click',e=>{const g=document.querySelector('.card[aria-pressed=true]')?.dataset.g;
+ if(g==='quiz')quizClick(e);else if(g==='kruising')kruisClick(e);else if(g==='koppel')koppelClick(e)});
+
+renderAll();show();startKruising('mono');syncStatus();if(online&&S.naam&&S.klas)sync();
+}
+</script>
+</body>
+</html>
